@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متتبع ون بيس الشامل: الأفلام والآركات والحلقات</title>
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-elevated: #0e1627;
+      --bg-card: #121c31;
+      --bg-card-hover: #17243f;
+      --bg-subtle: #182338;
+      --bg-watched: #0b1220;
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.25);
+      --blue-accent: #3b82f6;
+      --blue-soft: rgba(59, 130, 246, 0.14);
+      --blue-border: rgba(59, 130, 246, 0.38);
+      --purple-accent: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.16);
+      --purple-border: rgba(168, 85, 247, 0.42);
+      --green-accent: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.14);
+      --green-border: rgba(34, 197, 94, 0.36);
+      --amber-accent: #eab308;
+      --amber-soft: rgba(234, 179, 8, 0.14);
+      --amber-border: rgba(234, 179, 8, 0.38);
+      --rose-accent: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.36);
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --radius-xl: 22px;
+      --radius-pill: 999px;
+      --shadow-card: 0 10px 30px -12px rgba(0, 0, 0, 0.55);
+      --shadow-float: 0 18px 40px -10px rgba(0, 0, 0, 0.75);
+      --font-sans: "Segoe UI", Tahoma, "Noto Kufi Arabic", "Noto Sans Arabic", Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 12% 6%, rgba(59, 130, 246, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(168, 85, 247, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 50% 96%, rgba(234, 179, 8, 0.08) 0%, transparent 45%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select { font-family: inherit; }
+    button { cursor: pointer; border: none; background: transparent; color: inherit; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid var(--purple-accent);
+      outline-offset: 2px;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 14px 64px;
+    }
+    @media (min-width: 640px) {
+      .app-shell { padding: 26px 22px 72px; }
+    }
+
+    .top-switcher-wrap {
+      background: rgba(14, 22, 39, 0.94);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 7px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .top-switcher {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .top-switcher { grid-template-columns: 1fr 1fr; }
+    }
+    .view-tab-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: var(--radius-lg);
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+      text-align: right;
+    }
+    .view-tab-btn:hover:not(.is-active) {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+    .view-tab-btn.is-active {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.28), rgba(168, 85, 247, 0.28));
+      color: #ffffff;
+      border-color: var(--purple-border);
+      box-shadow: 0 8px 20px -8px rgba(59, 130, 246, 0.45);
+    }
+    .view-tab-main { display: flex; align-items: center; gap: 10px; }
+    .view-tab-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .view-tab-btn.is-active .view-tab-badge {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    .hero-card {
+      background: linear-gradient(180deg, rgba(18, 28, 49, 0.96), rgba(14, 22, 39, 0.96));
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    @media (min-width: 640px) {
+      .hero-card { padding: 24px 26px; }
+    }
+    .hero-top {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    @media (min-width: 880px) {
+      .hero-top {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: #93c5fd;
+      font-size: 0.75rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .hero-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.35;
+    }
+    @media (min-width: 640px) {
+      .hero-title { font-size: 1.75rem; }
+    }
+    .hero-subtitle {
+      margin: 6px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .status-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .sync-status-pill.is-online {
+      background: var(--green-soft);
+      border: 1px solid var(--green-border);
+      color: #86efac;
+    }
+    .sync-status-pill.is-syncing {
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #fef08a;
+    }
+    .sync-status-pill.is-local {
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: #fda4af;
+    }
+
+    .room-bar {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(7, 11, 20, 0.65);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 760px) {
+      .room-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .room-info { font-size: 0.82rem; color: var(--text-secondary); }
+    .room-info strong { color: #e9d5ff; }
+    .room-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .room-input {
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      width: 185px;
+      max-width: 100%;
+      direction: ltr;
+      text-align: center;
+    }
+
+    .hero-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: var(--radius-md);
+      font-size: 0.82rem;
+      font-weight: 800;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .btn-blue { background: var(--blue-soft); border-color: var(--blue-border); color: #93c5fd; }
+    .btn-blue:hover { background: rgba(59, 130, 246, 0.25); color: #dbeafe; }
+    .btn-purple { background: var(--purple-soft); border-color: var(--purple-border); color: #f3e8ff; }
+    .btn-purple:hover { background: rgba(168, 85, 247, 0.28); color: #fff; }
+    .btn-green { background: var(--green-soft); border-color: var(--green-border); color: #86efac; }
+    .btn-green:hover { background: rgba(34, 197, 94, 0.24); color: #dcfce7; }
+    .btn-rose { background: var(--rose-soft); border-color: var(--rose-border); color: #fda4af; }
+    .btn-rose:hover { background: rgba(244, 63, 94, 0.25); color: #ffe4e6; }
+    .btn-ghost { background: var(--bg-subtle); border-color: var(--border-subtle); color: var(--text-primary); }
+    .btn-ghost:hover { border-color: var(--border-strong); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .progress-block {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .progress-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .progress-label { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 800; color: #fff; }
+    .progress-sub { font-size: 0.8rem; font-weight: 600; color: var(--text-secondary); }
+    .progress-pct {
+      font-size: 0.82rem;
+      font-weight: 900;
+      padding: 3px 11px;
+      border-radius: var(--radius-pill);
+      background: var(--purple-soft);
+      border: 1px solid var(--purple-border);
+      color: #e9d5ff;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(7, 11, 20, 0.95);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--blue-accent), var(--purple-accent));
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.55);
+      transition: width 0.35s ease;
+    }
+
+    .updates-toolbar {
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(168, 85, 247, 0.12));
+      border: 1px solid var(--purple-border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    @media (min-width: 780px) {
+      .updates-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .updates-toolbar-info { display: flex; flex-direction: column; gap: 2px; }
+    .updates-toolbar-title { font-size: 0.94rem; font-weight: 900; color: #f3e8ff; }
+    .updates-toolbar-sub { font-size: 0.8rem; color: var(--text-secondary); }
+    .updates-toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .view-panel { display: none; }
+    .view-panel.is-active { display: block; animation: fadeIn 0.22s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (min-width: 720px) {
+      .summary-grid { grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    }
+    .summary-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .summary-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .summary-card-title { font-size: 0.88rem; font-weight: 800; color: var(--text-secondary); }
+    .summary-card-value { font-size: 1.5rem; font-weight: 900; color: #fff; line-height: 1.15; }
+    .summary-card-sub { font-size: 0.78rem; color: var(--text-muted); }
+
+    .toolbar-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    @media (min-width: 820px) {
+      .toolbar-card {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .filter-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .filter-pill {
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.8rem;
+      font-weight: 800;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      transition: all 0.16s ease;
+    }
+    .filter-pill:hover { color: #fff; border-color: var(--border-strong); }
+    .filter-pill.is-active {
+      background: var(--purple-soft);
+      border-color: var(--purple-border);
+      color: #f3e8ff;
+    }
+    .legend-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.76rem; color: var(--text-secondary); }
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: rgba(7, 11, 20, 0.75);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .saga-section { margin-bottom: 26px; }
+    .saga-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(18, 28, 49, 0.94);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 12px;
+    }
+    .saga-title-wrap { display: flex; flex-direction: column; gap: 2px; }
+    .saga-title { font-size: 1.05rem; font-weight: 900; color: #fff; margin: 0; }
+    .saga-meta { font-size: 0.78rem; color: var(--text-secondary); font-weight: 700; }
+
+    .saga-complete-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      color: #93c5fd;
+      font-size: 0.8rem;
+      font-weight: 800;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+    .saga-complete-btn:hover { background: rgba(59, 130, 246, 0.28); color: #fff; }
+    .saga-complete-btn.is-done {
+      background: var(--green-soft);
+      border-color: var(--green-border);
+      color: #86efac;
+    }
+
+    .items-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 720px) {
+      .items-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .tracker-card-wrap { display: flex; align-items: stretch; gap: 6px; }
+    .tracker-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 15px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      transition: all 0.16s ease;
+      text-align: right;
+      width: 100%;
+    }
+    .tracker-item:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+    .tracker-item.is-watched {
+      background: var(--bg-watched);
+      border-color: var(--green-border);
+      opacity: 0.92;
+    }
+    .check-box {
+      width: 24px;
+      height: 24px;
+      min-width: 24px;
+      border-radius: 7px;
+      margin-top: 2px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      font-weight: 900;
+      color: transparent;
+      transition: all 0.16s ease;
+    }
+    .tracker-item.is-watched .check-box {
+      background: var(--green-accent);
+      border-color: var(--green-accent);
+      color: #052e16;
+    }
+    .item-body { flex: 1; min-width: 0; }
+    .item-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+    .item-title { font-size: 0.95rem; font-weight: 800; color: #fff; }
+    .tracker-item.is-watched .item-title { text-decoration: line-through; color: #86efac; }
+    .item-note { font-size: 0.8rem; color: var(--text-secondary); margin: 0; }
+
+    .warning-box {
+      margin-top: 8px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #fef08a;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .btn-delete-custom {
+      padding: 0 11px;
+      border-radius: var(--radius-md);
+      background: var(--rose-soft);
+      border: 1px solid var(--rose-border);
+      color: #fda4af;
+      font-size: 0.9rem;
+      font-weight: 900;
+      transition: all 0.16s ease;
+    }
+    .btn-delete-custom:hover { background: rgba(244, 63, 94, 0.28); color: #fff; }
+
+    .tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tag-canon { background: var(--green-soft); border-color: var(--green-border); color: #86efac; }
+    .tag-filler { background: var(--amber-soft); border-color: var(--amber-border); color: #fef08a; }
+    .tag-movie { background: var(--purple-soft); border-color: var(--purple-border); color: #e9d5ff; }
+    .tag-special { background: var(--blue-soft); border-color: var(--blue-border); color: #93c5fd; }
+    .tag-ep { background: rgba(7, 11, 20, 0.85); border-color: var(--border-strong); color: #cbd5e1; direction: ltr; unicode-bidi: embed; }
+    .tag-after { background: rgba(168, 85, 247, 0.22); border-color: var(--purple-border); color: #f3e8ff; }
+    .tag-group-single { background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.3); color: #bfdbfe; }
+    .tag-group-pair { background: rgba(234, 179, 8, 0.14); border-color: rgba(234, 179, 8, 0.38); color: #fde68a; }
+    .tag-upcoming { background: var(--rose-soft); border-color: var(--rose-border); color: #fda4af; }
+
+    .empty-state {
+      text-align: center;
+      padding: 34px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0e1627;
+      color: #f1f5f9;
+      border: 1px solid var(--purple-border);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.84rem;
+      font-weight: 800;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 9999;
+      text-align: center;
+      max-width: 92vw;
+    }
+    .toast.is-visible { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10000;
+    }
+    .modal-backdrop.is-open { display: flex; }
+    .modal-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: var(--shadow-float);
+    }
+    .modal-title { margin: 0 0 8px; font-size: 1.12rem; font-weight: 900; color: #fff; }
+    .modal-text { margin: 0 0 16px; font-size: 0.86rem; color: var(--text-secondary); }
+    .form-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .form-label { font-size: 0.82rem; font-weight: 800; color: var(--text-secondary); }
+    .form-input, .form-select {
+      width: 100%;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      color: #fff;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-switcher-wrap" role="tablist" aria-label="أقسام متتبع ون بيس">
+      <div class="top-switcher">
+        <button id="tab-movies" class="view-tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-movies">
+          <span class="view-tab-main">
+            <span aria-hidden="true">🎬</span>
+            <span>الأفلام والحلقات الخاصة (18)</span>
+          </span>
+          <span id="badge-movies" class="view-tab-badge">0 / 18</span>
+        </button>
+        <button id="tab-arcs" class="view-tab-btn" type="button" role="tab" aria-selected="false" aria-controls="panel-arcs">
+          <span class="view-tab-main">
+            <span aria-hidden="true">🏴‍☠️</span>
+            <span>الساجات والآركات (1 – إلباف)</span>
+          </span>
+          <span id="badge-arcs" class="view-tab-badge">0 / 0</span>
+        </button>
+      </div>
+    </div>
+
+    <header class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="hero-kicker">🧭 أنمي فقط بدون حرق مانجا • مزامنة سحابية فورية</div>
+          <h1 class="hero-title">متتبع ون بيس الشامل: الأفلام والآركات والحلقات</h1>
+          <p class="hero-subtitle">تابع تقدمك أنت وخطيبتك لحظياً عبر الغرفة المشتركة في جميع الأفلام الـ 18 والساجات من الحلقة 1 وحتى إيغهيد وإلباف.</p>
+          <div class="status-pills-row">
+            <span id="sync-pill" class="sync-status-pill is-syncing">● جاري المزامنة...</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button id="btn-export" class="btn btn-blue" type="button">⬇ تصدير JSON</button>
+          <button id="btn-import" class="btn btn-blue" type="button">⬆ استيراد JSON</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden />
+          <button id="btn-reset" class="btn btn-rose" type="button">↺ إعادة الضبط</button>
+        </div>
+      </div>
+
+      <div class="room-bar">
+        <div class="room-info">
+          <strong>رمز الغرفة المشتركة:</strong> شارك هذا الرمز مع خطيبتك ليظهر كل تحديد بينكما لحظياً (الافتراضي: <code>ace-love-op</code>).
+        </div>
+        <div class="room-controls">
+          <input id="room-input" class="room-input" type="text" placeholder="ace-love-op" aria-label="رمز الغرفة المشتركة" />
+          <button id="btn-join-room" class="btn btn-purple" type="button">اتصال / تغيير الغرفة</button>
+        </div>
+      </div>
+
+      <div class="progress-block">
+        <div class="progress-meta">
+          <div class="progress-label">
+            <span>التقدم الإجمالي</span>
+            <span id="overall-count" class="progress-sub">(0 من 0 عنصر)</span>
+          </div>
+          <span id="overall-pct" class="progress-pct">0%</span>
+        </div>
+        <div id="overall-bar-wrap" class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="overall-bar" class="progress-fill"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="updates-toolbar" aria-label="تحديث الحلقات الجديدة">
+      <div class="updates-toolbar-info">
+        <div class="updates-toolbar-title">✨ إضافة وجلب الحلقات الجديدة</div>
+        <div class="updates-toolbar-sub">اجلب أحدث رقم حلقة لأنمي One Piece تلقائياً عبر Jikan API أو أضف أي حلقة/فيلم/حلقة خاصة يدوياً للغرفة المشتركة.</div>
+      </div>
+      <div class="updates-toolbar-actions">
+        <button id="btn-fetch-latest" class="btn btn-green" type="button">🔄 جلب آخر حلقة تلقائياً</button>
+        <button id="btn-open-add-modal" class="btn btn-purple" type="button">➕ إضافة عنصر يدوياً</button>
+      </div>
+    </section>
+
+    <main id="panel-movies" class="view-panel is-active" role="tabpanel" aria-labelledby="tab-movies">
+      <section class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-card-head">
+            <span class="summary-card-title">إجمالي الأفلام والخاصة</span>
+            <span class="tag tag-after">الكل</span>
+          </div>
+          <div id="sum-movies-total" class="summary-card-value">0 / 18</div>
+          <div id="sum-movies-total-sub" class="summary-card-sub">0% مكتمل</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-card-head">
+            <span class="summary-card-title">الأفلام</span>
+            <span class="tag tag-movie">🎬 فيلم</span>
+          </div>
+          <div id="sum-movies-only" class="summary-card-value">0 / 12</div>
+          <div class="summary-card-sub">الأفلام السينمائية المنتقاة</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-card-head">
+            <span class="summary-card-title">الحلقات الخاصة</span>
+            <span class="tag tag-special">📺 حلقة خاصة</span>
+          </div>
+          <div id="sum-specials-only" class="summary-card-value">0 / 6</div>
+          <div class="summary-card-sub">الحلقات التلفزيونية الخاصة المنتقاة</div>
+        </div>
+      </section>
+
+      <section class="toolbar-card">
+        <div id="movie-filters" class="filter-group">
+          <button class="filter-pill is-active" data-filter="all" type="button">الكل</button>
+          <button class="filter-pill" data-filter="watched" type="button">تمت مشاهدتها</button>
+          <button class="filter-pill" data-filter="unwatched" type="button">لم تُشاهد</button>
+          <button class="filter-pill" data-filter="movie" type="button">فيلم</button>
+          <button class="filter-pill" data-filter="special" type="button">حلقة خاصة</button>
+        </div>
+        <div class="legend-row">
+          <span class="legend-chip"><span class="tag tag-movie">فيلم</span></span>
+          <span class="legend-chip"><span class="tag tag-special">حلقة خاصة</span></span>
+          <span class="legend-chip"><span class="tag tag-group-pair">عملان/3 معاً</span></span>
+        </div>
+      </section>
+
+      <div id="movie-groups-container"></div>
+    </main>
+
+    <main id="panel-arcs" class="view-panel" role="tabpanel" aria-labelledby="tab-arcs">
+      <section class="summary-grid">
+        <div class="summary-card">
+          <div class="summary-card-head">
+            <span class="summary-card-title">إجمالي الآركات والحلقات</span>
+            <span class="tag tag-ep">الكل</span>
+          </div>
+          <div id="sum-arcs-total" class="summary-card-value">0 / 0</div>
+          <div id="sum-arcs-total-sub" class="summary-card-sub">0% مكتمل</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-card-head">
+            <span class="summary-card-title">آركات أساسية</span>
+            <span class="tag tag-canon">أساسي</span>
+          </div>
+          <div id="sum-arcs-canon" class="summary-card-value">0 / 0</div>
+          <div class="summary-card-sub">القصة الرسمية للأنمي</div>
+        </div>
+        <div class="summary-card">
+          <div class="summary-card-head">
+            <span class="summary-card-title">آركات فيلر</span>
+            <span class="tag tag-filler">فيلر</span>
+          </div>
+          <div id="sum-arcs-filler" class="summary-card-value">0 / 0</div>
+          <div class="summary-card-sub">تشمل أحلام المحيط (220–226) وعودة فوكسي (227–228)</div>
+        </div>
+      </section>
+
+      <section class="toolbar-card">
+        <div id="arc-filters" class="filter-group">
+          <button class="filter-pill is-active" data-filter="all" type="button">الكل</button>
+          <button class="filter-pill" data-filter="watched" type="button">تمت مشاهدتها</button>
+          <button class="filter-pill" data-filter="unwatched" type="button">لم تُشاهد</button>
+          <button class="filter-pill" data-filter="canon" type="button">أساسي</button>
+          <button class="filter-pill" data-filter="filler" type="button">فيلر</button>
+        </div>
+        <div class="legend-row">
+          <span class="legend-chip"><span class="tag tag-canon">أساسي</span> قصة رسمية</span>
+          <span class="legend-chip"><span class="tag tag-filler">فيلر</span> حلقات إضافية</span>
+          <span class="legend-chip"><span class="tag tag-upcoming">قادم</span> إلباف في الأنمي</span>
+        </div>
+      </section>
+
+      <section id="new-episodes-section" class="saga-section" style="display: none;"></section>
+      <div id="sagas-container"></div>
+    </main>
+  </div>
+
+  <div id="add-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-modal-title">
+    <div class="modal-card">
+      <h2 id="add-modal-title" class="modal-title">إضافة عنصر يدوياً</h2>
+      <p class="modal-text">سيتم حفظ العنصر ومزامنته فوراً داخل الغرفة المشتركة.</p>
+      <form id="add-item-form">
+        <div class="form-field">
+          <label class="form-label" for="add-title">العنوان</label>
+          <input id="add-title" class="form-input" type="text" required placeholder="مثال: الحلقة 1123 أو فيلم جديد" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="add-type">النوع</label>
+          <select id="add-type" class="form-select">
+            <option value="canon">أساسي</option>
+            <option value="filler">فيلر</option>
+            <option value="movie">فيلم</option>
+            <option value="special">حلقة خاصة</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="add-eps">رقم/نطاق الحلقات أو التوقيت (اختياري)</label>
+          <input id="add-eps" class="form-input" type="text" placeholder="مثال: 1123 أو بعد الحلقة 1085" />
+        </div>
+        <div class="form-field">
+          <label class="form-label" for="add-note">وصف مختصر (اختياري)</label>
+          <input id="add-note" class="form-input" type="text" placeholder="ملاحظة قصيرة للعرض" />
+        </div>
+        <div class="modal-actions">
+          <button id="cancel-add" class="btn btn-ghost" type="button">إلغاء</button>
+          <button class="btn btn-purple" type="submit">حفظ وإضافة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="reset-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+    <div class="modal-card">
+      <h2 id="reset-modal-title" class="modal-title">تأكيد إعادة الضبط</h2>
+      <p class="modal-text">تحذير: سيؤدي هذا إلى مسح جميع علامات "تمت مشاهدتها" في الغرفة الحالية ومزامنة المسح مع السحابة. هل أنت متأكد؟</p>
+      <div class="modal-actions">
+        <button id="cancel-reset" class="btn btn-ghost" type="button">إلغاء</button>
+        <button id="confirm-reset" class="btn btn-rose" type="button">نعم، امسح التقدم</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const DEFAULT_ROOM = 'ace-love-op';
+    const ROOM_KEY = 'onepiece_tracker_room_v5';
+    const CACHE_PREFIX = 'onepiece_tracker_cache_v5_';
+
+    // إعدادات مشروع Firebase الخاصة بك مركّبة وجاهزة
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBUtCcpCl9HXm2kB_EH37syg9jOgClnyQI",
+      authDomain: "one-piece-general-tracker.firebaseapp.com",
+      databaseURL: "https://one-piece-general-tracker-default-rtdb.firebaseio.com",
+      projectId: "one-piece-general-tracker",
+      storageBucket: "one-piece-general-tracker.firebasestorage.app",
+      messagingSenderId: "536820669011",
+      appId: "1:536820669011:web:96c25694e5c2e7208804a6",
+      measurementId: "G-KE3QV2C2PZ"
+    };
+
+    function hasValidManualConfig(cfg) {
+      return Boolean(
+        cfg &&
+        cfg.apiKey && !cfg.apiKey.includes("الصق") &&
+        cfg.projectId && !cfg.projectId.includes("الصق")
+      );
+    }
+
+    const MOVIE_GROUPS = [
+      {
+        id: 'mg-1',
+        title: 'المجموعة 1: الأزرق الشرقي وألاباستا',
+        items: [
+          { id: 'mv-1', title: 'One Piece: The Movie', type: 'movie', group: 'منفرد', after: 'بعد الحلقة 18', note: 'بعد نهاية آرك قرية سيروب وانضمام يوسوب.' },
+          { id: 'mv-2', title: 'Clockwork Island Adventure', type: 'movie', group: 'عملان معاً', after: 'بعد الحلقة 53', note: '1. احضره أولاً كدفعة سينمائية متكاملة للطاقم الخماسي.' },
+          { id: 'mv-3', title: "Adventure in the Ocean's Navel", type: 'special', group: 'عملان معاً', after: 'بعد الحلقة 53', note: '2. احضره ثانياً كقصة جانبية قصيرة وخفيفة.' },
+          { id: 'mv-4', title: "Chopper's Kingdom on the Island of Strange Animals", type: 'movie', group: 'منفرد', after: 'بعد الحلقة 102', note: 'بعد انضمام تشوبر.', warning: 'يُفضّل تأجيله لبعد الحلقة 130 حتى لا يقطع حماس ألاباستا.' },
+          { id: 'mv-5', title: 'Dead End Adventure', type: 'movie', group: 'منفرد', after: 'بعد الحلقة 130', note: 'بعد نهاية آرك ألاباستا وانضمام نيكو روبين.' }
+        ]
+      },
+      {
+        id: 'mg-2',
+        title: 'المجموعة 2: جزيرة السماء ووتر 7 وثريلر بارك',
+        items: [
+          { id: 'mv-6', title: "Open Upon the Great Sea! A Father's Huge, HUGE Dream!", type: 'special', group: '3 أعمال معاً', after: 'بعد الحلقة 143', note: '1. احضرها أولاً لقصرها وأجوائها الدافئة المناسبة لبداية المرحلة.' },
+          { id: 'mv-7', title: 'Protect! The Last Great Stage', type: 'special', group: '3 أعمال معاً', after: 'بعد الحلقة 143', note: '2. احضرها ثانياً بأجوائها الخفيفة والسريعة.' },
+          { id: 'mv-8', title: 'The Cursed Holy Sword', type: 'movie', group: '3 أعمال معاً', after: 'بعد الحلقة 143', note: '3. احضره ثالثاً كخاتمة لهذه الدفعة قبل سكايبيا.' },
+          { id: 'mv-9', title: 'Baron Omatsuri and the Secret Island', type: 'movie', group: 'منفرد', after: 'بعد الحلقة 224', note: 'بعد آرك حلم المحيط وقبل الدخول في أحداث ووتر 7.' },
+          { id: 'mv-10', title: 'The Giant Mechanical Soldier of Karakuri Castle', type: 'movie', group: 'منفرد', after: 'بعد الحلقة 228', note: 'في بداية آرك ووتر 7 وقبل تطور الأحداث.' },
+          { id: 'mv-11', title: 'One Piece Film: Strong World', type: 'movie', group: 'منفرد', after: 'بعد الحلقة 381', note: 'بعد نهاية آرك ثريلر بارك وانضمام بروك، وقبل أرخبيل شابوندي.' }
+        ]
+      },
+      {
+        id: 'mg-3',
+        title: 'المجموعة 3: العالم الجديد (ما بعد السنتين)',
+        items: [
+          { id: 'mv-12', title: 'One Piece Film: Z', type: 'movie', group: 'منفرد', after: 'بعد الحلقة 578', note: 'بعد نهاية آرك جزيرة البرمائيين وحلقات الفلر التمهيدية (575-578).' },
+          { id: 'mv-13', title: '3D2Y', type: 'special', group: 'عملان معاً', after: 'بعد الحلقة 746', note: '1. احضرها أولاً لأنها الأقوى درامياً وقتالياً.', warning: 'تقع زمنياً بعد 516 لكن يُفضّل تأجيلها لبعد 746 لتفادي الحرق.' },
+          { id: 'mv-14', title: 'Adventure of Nebulandia', type: 'special', group: 'عملان معاً', after: 'بعد الحلقة 746', note: '2. احضرها ثانياً كاستراحة خفيفة مليئة بالألغاز بعد جدية 3D2Y.' },
+          { id: 'mv-15', title: 'Heart of Gold', type: 'special', group: 'عملان معاً', after: 'بعد الحلقة 750', note: '1. ضروري تحضرها أولاً لأنها تمهد مباشرة لأحداث وشخصيات فيلم Gold.' },
+          { id: 'mv-16', title: 'One Piece Film: Gold', type: 'movie', group: 'عملان معاً', after: 'بعد الحلقة 750', note: '2. احضره ثانياً مباشرة بعد الحلقة الخاصة لتكمل الربط والأجواء.' },
+          { id: 'mv-17', title: 'One Piece: Stampede', type: 'movie', group: 'منفرد', after: 'بعد الحلقة 896', note: 'بعد آرك جزيرة الكعكة الكاملة والريفيري، وقبل التعمق في بلاد وانو.' },
+          { id: 'mv-18', title: 'One Piece Film: Red', type: 'movie', group: 'منفرد', after: 'بعد الحلقة 1030', note: 'خلال آرك وانو بعد حلقتي الفلر (1029-1030).', warning: 'يُنصح بتأجيله لما بعد الحلقة 1071 لتجنب حرق الجير الخامس.' }
+        ]
+      }
+    ];
+
+    const SAGAS = [
+      {
+        id: 'east-blue',
+        title: 'الأزرق الشرقي (1–61)',
+        range: 'الحلقات 1 – 61',
+        arcs: [
+          { id: 'eb-1', title: 'آرك فجر الرومانسية', eps: '1–3', type: 'canon', note: 'بداية رحلة لوفي ولقاؤه بزورو.' },
+          { id: 'eb-2', title: 'آرك بلدة أورانج', eps: '4–8', type: 'canon', note: 'انضمام نامي ومواجهة باغي.' },
+          { id: 'eb-3', title: 'آرك قرية سيروب', eps: '9–18', type: 'canon', note: 'انضمام يوسوب والحصول على الغوينغ ميري.' },
+          { id: 'eb-4', title: 'آرك باراتي', eps: '19–30', type: 'canon', note: 'انضمام سانجي وظهور ميهوك.' },
+          { id: 'eb-5', title: 'آرك حديقة أرلونغ', eps: '31–44', type: 'canon', note: 'ماضي نامي ومواجهة أرلونغ.' },
+          { id: 'eb-6', title: 'آرك لوغتاون', eps: '45–53', type: 'canon', note: 'مدينة البداية والنهاية (50–51 فيلر خفيف).' },
+          { id: 'eb-7', title: 'آرك جزيرة السفينة الحربية', eps: '54–61', type: 'filler', note: 'فيلر، يمكن تخطيه.' }
+        ]
+      },
+      {
+        id: 'arabasta',
+        title: 'ألاباستا (62–135)',
+        range: 'الحلقات 62 – 135',
+        arcs: [
+          { id: 'ab-1', title: 'آرك الجبل المقلوب', eps: '62–63', type: 'canon', note: 'دخول الغراند لاين ولقاء لابون.' },
+          { id: 'ab-2', title: 'آرك ويسكي بيك', eps: '64–67', type: 'canon', note: 'أول صدام مع الباروك ووركس.' },
+          { id: 'ab-3', title: 'يوميات كوبي وهيلميبو', eps: '68–69', type: 'canon', note: 'تدريب كوبي في البحرية.' },
+          { id: 'ab-4', title: 'آرك ليتل غاردن', eps: '70–77', type: 'canon', note: 'لقاء العملاقين دوري وبروغي.' },
+          { id: 'ab-5', title: 'آرك جزيرة دروم', eps: '78–91', type: 'canon', note: 'انضمام توني توني تشوبر.' },
+          { id: 'ab-6', title: 'آرك ألاباستا', eps: '92–130', type: 'canon', note: 'المواجهة الكبرى ضد كروكودايل.' },
+          { id: 'ab-7', title: 'آرك ما بعد ألاباستا', eps: '131–135', type: 'filler', note: 'فيلر قصير للطاقم.' }
+        ]
+      },
+      {
+        id: 'sky-island',
+        title: 'جزيرة السماء (136–206)',
+        range: 'الحلقات 136 – 206',
+        arcs: [
+          { id: 'sk-1', title: 'آرك جزيرة الماعز', eps: '136–138', type: 'filler', note: 'فيلر قصير.' },
+          { id: 'sk-2', title: 'آرك ضباب قوس قزح (رولوكا)', eps: '139–143', type: 'filler', note: 'فيلر يمكن تخطيه.' },
+          { id: 'sk-3', title: 'آرك جايا', eps: '144–152', type: 'canon', note: 'ظهور اللحية السوداء والطريق للسماء.' },
+          { id: 'sk-4', title: 'آرك سكايبيا', eps: '153–195', type: 'canon', note: 'مغامرة جزيرة السماء وقتال إينيل.' },
+          { id: 'sk-5', title: 'آرك قلعة G-8', eps: '196–206', type: 'filler', note: 'أفضل فيلر في ون بيس بتقييم الجمهور!' }
+        ]
+      },
+      {
+        id: 'water-7',
+        title: 'ووتر 7 (207–325)',
+        range: 'الحلقات 207 – 325',
+        arcs: [
+          { id: 'w7-1', title: 'آرك لونغ رينغ لونغ لاند', eps: '207–219', type: 'canon', note: 'مسابقة ديفي باك ضد فوكسي.' },
+          { id: 'w7-2', title: 'آرك أحلام المحيط (فيلر)', eps: '220–226', type: 'filler', note: 'فيلر فقدان ذاكرة الطاقم.' },
+          { id: 'w7-3', title: 'آرك عودة فوكسي (فيلر)', eps: '227–228', type: 'filler', note: 'فيلر انتقالي قبل ووتر 7.' },
+          { id: 'w7-4', title: 'آرك ووتر 7', eps: '229–263', type: 'canon', note: 'خلاف الطاقم وكشف أسرار CP9.' },
+          { id: 'w7-5', title: 'آرك إينيس لوبي', eps: '264–312', type: 'canon', note: 'ذروة درامية: إنقاذ روبن والغير 2 و3.' },
+          { id: 'w7-6', title: 'آرك ما بعد إينيس لوبي', eps: '313–325', type: 'canon', note: 'ثاوزند ساني ومكافآت الطاقم الجديدة.' }
+        ]
+      },
+      {
+        id: 'thriller-bark',
+        title: 'ثريلر بارك (326–384)',
+        range: 'الحلقات 326 – 384',
+        arcs: [
+          { id: 'tb-1', title: 'آرك صائد الجليد', eps: '326–335', type: 'filler', note: 'فيلر قبل ثريلر بارك.' },
+          { id: 'tb-2', title: 'حلقة تشوبر مان الخاصة', eps: '336', type: 'filler', note: 'حلقة فيلر كوميدية.' },
+          { id: 'tb-3', title: 'آرك ثريلر بارك', eps: '337–381', type: 'canon', note: 'انضمام بروك ومواجهة موريا وكوما.' },
+          { id: 'tb-4', title: 'آرك جزيرة المنتجع', eps: '382–384', type: 'filler', note: 'فيلر قصير مع فوكسي.' }
+        ]
+      },
+      {
+        id: 'summit-war',
+        title: 'حرب القمة (385–516)',
+        range: 'الحلقات 385 – 516',
+        arcs: [
+          { id: 'sw-1', title: 'آرك أرخبيل شابوندي', eps: '385–405', type: 'canon', note: 'ظهور السوبرنوفا وتفرق الطاقم.' },
+          { id: 'sw-2', title: 'حلقات خاصة: الزعيم لوفي', eps: '406–407', type: 'filler', note: 'فيلر جانبي.' },
+          { id: 'sw-3', title: 'آرك أمازون ليلي', eps: '408–421', type: 'canon', note: 'جزيرة النساء وبوا هانكوك.' },
+          { id: 'sw-4', title: 'آرك إمبل داون', eps: '422–456', type: 'canon', note: 'اقتحام السجن الأعظم (426–429 تمهيد Strong World).' },
+          { id: 'sw-5', title: 'آرك مارينفورد', eps: '457–489', type: 'canon', note: 'حرب القمة الكبرى.' },
+          { id: 'sw-6', title: 'آرك ما بعد الحرب', eps: '490–516', type: 'canon', note: 'ماضي لوفي وإيس وسابو، ورسالة 3D2Y.' }
+        ]
+      },
+      {
+        id: 'fishman-island',
+        title: 'جزيرة البرمائيين (517–574)',
+        range: 'الحلقات 517 – 574',
+        arcs: [
+          { id: 'fm-1', title: 'آرك العودة إلى شابوندي', eps: '517–522', type: 'canon', note: 'لم شمل الطاقم بعد عامين.' },
+          { id: 'fm-2', title: 'آرك جزيرة البرمائيين', eps: '523–574', type: 'canon', note: 'تحت سطح البحر وتاريخ البرمائيين.' }
+        ]
+      },
+      {
+        id: 'dressrosa',
+        title: 'دريسروزا (575–746)',
+        range: 'الحلقات 575 – 746',
+        arcs: [
+          { id: 'dr-1', title: 'آرك طموح Z', eps: '575–578', type: 'filler', note: 'فيلر تمهيدي لفيلم Film Z.' },
+          { id: 'dr-2', title: 'آرك بانك هازارد', eps: '579–625', type: 'canon', note: 'التحالف مع لاو وكشف سيزار كلاون.' },
+          { id: 'dr-3', title: 'آرك استعادة سيزار', eps: '626–628', type: 'filler', note: 'فيلر قصير قبل دريسروزا.' },
+          { id: 'dr-4', title: 'آرك دريسروزا', eps: '629–746', type: 'canon', note: 'قتال دوفلامينغو وظهور الغير الرابع.' }
+        ]
+      },
+      {
+        id: 'four-emperors',
+        title: 'الأباطرة الأربعة (747–891)',
+        range: 'الحلقات 747 – 891',
+        arcs: [
+          { id: 'fe-1', title: 'آرك منجم الفضة', eps: '747–750', type: 'filler', note: 'فيلر تمهيدي لفيلم Gold.' },
+          { id: 'fe-2', title: 'آرك زو', eps: '751–779', type: 'canon', note: 'كشف أسرار البونغليف الأحمر.' },
+          { id: 'fe-3', title: 'آرك المجندين في البحرية', eps: '780–782', type: 'filler', note: 'فيلر قصير قبل الكعكة الكاملة.' },
+          { id: 'fe-4', title: 'آرك الكعكة الكاملة', eps: '783–877', type: 'canon', note: 'استعادة سانجي ومواجهة بيغ مام وكاتاكوري.' },
+          { id: 'fe-5', title: 'آرك الريفيري', eps: '878–891', type: 'canon', note: 'اجتماع ملوك العالم وتمهيد وانو.' }
+        ]
+      },
+      {
+        id: 'wano',
+        title: 'بلاد وانو (892–1085)',
+        range: 'الحلقات 892 – 1085',
+        arcs: [
+          { id: 'wn-1', title: 'آرك بلاد وانو', eps: '892–1085', type: 'canon', note: 'معركة أونيغاشيما وكايدو (فيلر: 895–896، 1029–1030).' }
+        ]
+      },
+      {
+        id: 'final-saga',
+        title: 'الساغا الأخيرة (إيغهيد وإلباف)',
+        range: 'الحلقات 1086 – مستمر',
+        arcs: [
+          { id: 'fs-1', title: 'آرك إيغهيد (Egghead)', eps: '1086–1122+', type: 'canon', note: 'جزيرة المستقبل والدكتور فيغابانك.' },
+          { id: 'fs-2', title: 'آرك إلباف (Elbaf)', eps: 'قادم في الأنمي', type: 'canon', upcoming: true, note: 'قادم في الأنمي، بدون أي حرق من المانجا.' }
+        ]
+      }
+    ];
+
+    const state = {
+      roomCode: DEFAULT_ROOM,
+      watched: {},
+      customItems: [],
+      movieFilter: 'all',
+      arcFilter: 'all'
+    };
+
+    const el = {
+      tabMovies: document.getElementById('tab-movies'),
+      tabArcs: document.getElementById('tab-arcs'),
+      panelMovies: document.getElementById('panel-movies'),
+      panelArcs: document.getElementById('panel-arcs'),
+      badgeMovies: document.getElementById('badge-movies'),
+      badgeArcs: document.getElementById('badge-arcs'),
+      overallCount: document.getElementById('overall-count'),
+      overallPct: document.getElementById('overall-pct'),
+      overallBar: document.getElementById('overall-bar'),
+      overallBarWrap: document.getElementById('overall-bar-wrap'),
+      syncPill: document.getElementById('sync-pill'),
+      roomInput: document.getElementById('room-input'),
+      btnJoinRoom: document.getElementById('btn-join-room'),
+      btnFetchLatest: document.getElementById('btn-fetch-latest'),
+      btnOpenAddModal: document.getElementById('btn-open-add-modal'),
+      movieGroupsContainer: document.getElementById('movie-groups-container'),
+      newEpisodesSection: document.getElementById('new-episodes-section'),
+      sagasContainer: document.getElementById('sagas-container'),
+      sumMoviesTotal: document.getElementById('sum-movies-total'),
+      sumMoviesTotalSub: document.getElementById('sum-movies-total-sub'),
+      sumMoviesOnly: document.getElementById('sum-movies-only'),
+      sumSpecialsOnly: document.getElementById('sum-specials-only'),
+      sumArcsTotal: document.getElementById('sum-arcs-total'),
+      sumArcsTotalSub: document.getElementById('sum-arcs-total-sub'),
+      sumArcsCanon: document.getElementById('sum-arcs-canon'),
+      sumArcsFiller: document.getElementById('sum-arcs-filler'),
+      toast: document.getElementById('toast'),
+      resetModal: document.getElementById('reset-modal'),
+      addModal: document.getElementById('add-modal'),
+      addForm: document.getElementById('add-item-form'),
+      importFile: document.getElementById('import-file')
+    };
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubRoom = null;
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'one-piece-tracker-app';
+
+    let toastTimer = null;
+    function showToast(msg) {
+      el.toast.textContent = msg;
+      el.toast.classList.add('is-visible');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove('is-visible'), 2700);
+    }
+
+    function setSyncStatus(mode, text) {
+      el.syncPill.className = 'sync-status-pill ' + mode;
+      el.syncPill.textContent = text;
+    }
+
+    function sanitizeRoomCode(raw) {
+      return (raw || '').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 48) || DEFAULT_ROOM;
+    }
+
+    function loadLocalCache() {
+      try {
+        const savedRoom = localStorage.getItem(ROOM_KEY);
+        if (savedRoom) state.roomCode = sanitizeRoomCode(savedRoom);
+        el.roomInput.value = state.roomCode;
+
+        const raw = localStorage.getItem(CACHE_PREFIX + state.roomCode);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state.watched = parsed.watched && typeof parsed.watched === 'object' ? parsed.watched : {};
+            state.customItems = Array.isArray(parsed.customItems) ? parsed.customItems : [];
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(ROOM_KEY, state.roomCode);
+        localStorage.setItem(CACHE_PREFIX + state.roomCode, JSON.stringify({
+          watched: state.watched,
+          customItems: state.customItems
+        }));
+      } catch (e) {}
+    }
+
+    async function pushToCloud() {
+      saveLocalCache();
+      if (!db || !currentUser) return;
+      try {
+        setSyncStatus('is-syncing', '● جاري المزامنة...');
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'op_tracker_rooms', state.roomCode);
+        await setDoc(roomRef, {
+          watched: state.watched,
+          customItems: state.customItems,
+          updatedAt: Date.now()
+        }, { merge: false });
+        setSyncStatus('is-online', `● متصل بالسحابة (مزامنة فورية) — ${state.roomCode}`);
+      } catch (err) {
+        setSyncStatus('is-local', '● وضع محلي احتياطي');
+      }
+    }
+
+    function subscribeToRoom(roomCode) {
+      state.roomCode = sanitizeRoomCode(roomCode);
+      el.roomInput.value = state.roomCode;
+      saveLocalCache();
+
+      if (unsubRoom) {
+        unsubRoom();
+        unsubRoom = null;
+      }
+
+      if (!db || !currentUser) {
+        setSyncStatus('is-local', '● وضع محلي احتياطي');
+        renderAll();
+        return;
+      }
+
+      setSyncStatus('is-syncing', '● جاري المزامنة...');
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'op_tracker_rooms', state.roomCode);
+
+      unsubRoom = onSnapshot(roomRef, (snap) => {
+        if (snap.exists()) {
+          const data = snap.data();
+          if (data && typeof data === 'object') {
+            state.watched = data.watched && typeof data.watched === 'object' ? data.watched : {};
+            state.customItems = Array.isArray(data.customItems) ? data.customItems : [];
+            saveLocalCache();
+            renderAll();
+          }
+        }
+        setSyncStatus('is-online', `● متصل بالسحابة (مزامنة فورية) — ${state.roomCode}`);
+      }, () => {
+        setSyncStatus('is-local', '● وضع محلي احتياطي');
+      });
+    }
+
+    async function initFirebase() {
+      loadLocalCache();
+      renderAll();
+      try {
+        let firebaseConfig = null;
+
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          firebaseConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+        } else if (hasValidManualConfig(MANUAL_FIREBASE_CONFIG)) {
+          firebaseConfig = MANUAL_FIREBASE_CONFIG;
+        }
+
+        if (!firebaseConfig) {
+          setSyncStatus('is-local', '● وضع محلي احتياطي (أضف مفاتيح Firebase)');
+          return;
+        }
+
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        subscribeToRoom(state.roomCode);
+      } catch (err) {
+        setSyncStatus('is-local', '● وضع محلي احتياطي');
+      }
+    }
+
+    function getAllMovieAndSpecialItems() {
+      const base = MOVIE_GROUPS.flatMap(g => g.items);
+      const custom = state.customItems.filter(i => i.type === 'movie' || i.type === 'special');
+      return [...base, ...custom];
+    }
+
+    function getAllArcItems() {
+      const base = SAGAS.flatMap(s => s.arcs);
+      const custom = state.customItems.filter(i => i.type === 'canon' || i.type === 'filler');
+      return [...custom, ...base];
+    }
+
+    function toggleItem(id, title) {
+      if (state.watched[id]) delete state.watched[id];
+      else state.watched[id] = true;
+      renderAll();
+      pushToCloud();
+      showToast(state.watched[id] ? `تم تحديد "${title}" ✓` : `تم إلغاء تحديد "${title}"`);
+    }
+
+    function toggleGroup(groupTitle, items) {
+      const allDone = items.every(i => !!state.watched[i.id]);
+      items.forEach(i => {
+        if (allDone) delete state.watched[i.id];
+        else state.watched[i.id] = true;
+      });
+      renderAll();
+      pushToCloud();
+      showToast(allDone ? `تم إلغاء تحديد "${groupTitle}"` : `تم إتمام "${groupTitle}" بالكامل ✓`);
+    }
+
+    function deleteCustomItem(id) {
+      state.customItems = state.customItems.filter(i => i.id !== id);
+      delete state.watched[id];
+      renderAll();
+      pushToCloud();
+      showToast('تم حذف العنصر المضاف');
+    }
+
+    function renderSummaryAndHero() {
+      const allMS = getAllMovieAndSpecialItems();
+      const watchedMS = allMS.filter(i => state.watched[i.id]).length;
+      const moviesOnly = allMS.filter(i => i.type === 'movie');
+      const watchedMoviesOnly = moviesOnly.filter(i => state.watched[i.id]).length;
+      const specialsOnly = allMS.filter(i => i.type === 'special');
+      const watchedSpecialsOnly = specialsOnly.filter(i => state.watched[i.id]).length;
+
+      const allArcs = getAllArcItems();
+      const watchedArcs = allArcs.filter(i => state.watched[i.id]).length;
+      const canonArcs = allArcs.filter(i => i.type === 'canon');
+      const watchedCanon = canonArcs.filter(i => state.watched[i.id]).length;
+      const fillerArcs = allArcs.filter(i => i.type === 'filler');
+      const watchedFiller = fillerArcs.filter(i => state.watched[i.id]).length;
+
+      const totalAll = allMS.length + allArcs.length;
+      const watchedAll = watchedMS + watchedArcs;
+      const pctAll = totalAll ? Math.round((watchedAll / totalAll) * 100) : 0;
+
+      el.badgeMovies.textContent = `${watchedMS} / ${allMS.length}`;
+      el.badgeArcs.textContent = `${watchedArcs} / ${allArcs.length}`;
+      el.overallCount.textContent = `(${watchedAll} من ${totalAll} عنصر)`;
+      el.overallPct.textContent = `${pctAll}%`;
+      el.overallBar.style.width = `${pctAll}%`;
+      el.overallBarWrap.setAttribute('aria-valuenow', String(pctAll));
+
+      el.sumMoviesTotal.textContent = `${watchedMS} / ${allMS.length}`;
+      el.sumMoviesTotalSub.textContent = `${allMS.length ? Math.round((watchedMS / allMS.length) * 100) : 0}% مكتمل`;
+      el.sumMoviesOnly.textContent = `${watchedMoviesOnly} / ${moviesOnly.length}`;
+      el.sumSpecialsOnly.textContent = `${watchedSpecialsOnly} / ${specialsOnly.length}`;
+
+      el.sumArcsTotal.textContent = `${watchedArcs} / ${allArcs.length}`;
+      el.sumArcsTotalSub.textContent = `${allArcs.length ? Math.round((watchedArcs / allArcs.length) * 100) : 0}% مكتمل`;
+      el.sumArcsCanon.textContent = `${watchedCanon} / ${canonArcs.length}`;
+      el.sumArcsFiller.textContent = `${watchedFiller} / ${fillerArcs.length}`;
+    }
+
+    function matchesMovieFilter(item) {
+      const isWatched = !!state.watched[item.id];
+      if (state.movieFilter === 'watched') return isWatched;
+      if (state.movieFilter === 'unwatched') return !isWatched;
+      if (state.movieFilter === 'movie') return item.type === 'movie';
+      if (state.movieFilter === 'special') return item.type === 'special';
+      return true;
+    }
+
+    function renderMovieGroups() {
+      el.movieGroupsContainer.innerHTML = '';
+      const customMS = state.customItems.filter(i => i.type === 'movie' || i.type === 'special');
+      const groupsToRender = [...MOVIE_GROUPS];
+      if (customMS.length) {
+        groupsToRender.push({
+          id: 'mg-custom',
+          title: 'أفلام وحلقات خاصة مضافة يدوياً',
+          items: customMS
+        });
+      }
+
+      let renderedAny = false;
+      groupsToRender.forEach(group => {
+        const filtered = group.items.filter(matchesMovieFilter);
+        if (!filtered.length) return;
+        renderedAny = true;
+
+        const watchedCount = group.items.filter(i => state.watched[i.id]).length;
+        const allDone = watchedCount === group.items.length;
+
+        const section = document.createElement('section');
+        section.className = 'saga-section';
+
+        const header = document.createElement('div');
+        header.className = 'saga-header';
+        header.innerHTML = `
+          <div class="saga-title-wrap">
+            <h2 class="saga-title">${group.title}</h2>
+            <span class="saga-meta">${watchedCount} / ${group.items.length} مكتمل</span>
+          </div>
+        `;
+
+        const completeBtn = document.createElement('button');
+        completeBtn.type = 'button';
+        completeBtn.className = 'saga-complete-btn' + (allDone ? ' is-done' : '');
+        completeBtn.textContent = allDone ? 'تم إتمام المجموعة ✓' : 'إتمام المجموعة';
+        completeBtn.addEventListener('click', () => toggleGroup(group.title, group.items));
+        header.appendChild(completeBtn);
+
+        const grid = document.createElement('div');
+        grid.className = 'items-grid';
+
+        filtered.forEach(item => {
+          const isWatched = !!state.watched[item.id];
+          const isCustom = String(item.id).startsWith('custom-');
+          const wrap = document.createElement('div');
+          wrap.className = 'tracker-card-wrap';
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tracker-item' + (isWatched ? ' is-watched' : '');
+          btn.setAttribute('aria-pressed', String(isWatched));
+
+          const typeTag = item.type === 'movie'
+            ? '<span class="tag tag-movie">فيلم</span>'
+            : '<span class="tag tag-special">حلقة خاصة</span>';
+          const groupTag = item.group
+            ? `<span class="tag ${item.group === 'منفرد' ? 'tag-group-single' : 'tag-group-pair'}">${item.group}</span>`
+            : '';
+          const afterTag = item.after || item.eps
+            ? `<span class="tag tag-after">${item.after || item.eps}</span>`
+            : '';
+
+          btn.innerHTML = `
+            <span class="check-box" aria-hidden="true">${isWatched ? '✓' : ''}</span>
+            <span class="item-body">
+              <span class="item-top">
+                ${afterTag}
+                ${typeTag}
+                ${groupTag}
+                ${isWatched ? '<span class="tag tag-canon">✓ تمت مشاهدتها</span>' : ''}
+              </span>
+              <div class="item-title">${item.title}</div>
+              ${item.note ? `<p class="item-note">${item.note}</p>` : ''}
+              ${item.warning ? `<div class="warning-box"><span>⚠️</span><span>${item.warning}</span></div>` : ''}
+            </span>
+          `;
+          btn.addEventListener('click', () => toggleItem(item.id, item.title));
+          wrap.appendChild(btn);
+
+          if (isCustom) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'btn-delete-custom';
+            delBtn.title = 'حذف';
+            delBtn.textContent = '×';
+            delBtn.addEventListener('click', () => deleteCustomItem(item.id));
+            wrap.appendChild(delBtn);
+          }
+          grid.appendChild(wrap);
+        });
+
+        section.appendChild(header);
+        section.appendChild(grid);
+        el.movieGroupsContainer.appendChild(section);
+      });
+
+      if (!renderedAny) {
+        el.movieGroupsContainer.innerHTML = '<div class="empty-state">لا توجد أعمال مطابقة للفلتر المحدد.</div>';
+      }
+    }
+
+    function matchesArcFilter(item) {
+      const isWatched = !!state.watched[item.id];
+      if (state.arcFilter === 'watched') return isWatched;
+      if (state.arcFilter === 'unwatched') return !isWatched;
+      if (state.arcFilter === 'canon') return item.type === 'canon';
+      if (state.arcFilter === 'filler') return item.type === 'filler';
+      return true;
+    }
+
+    function renderNewEpisodesSection() {
+      const customArcs = state.customItems.filter(i => i.type === 'canon' || i.type === 'filler');
+      const filtered = customArcs.filter(matchesArcFilter);
+
+      if (!filtered.length) {
+        el.newEpisodesSection.style.display = 'none';
+        el.newEpisodesSection.innerHTML = '';
+        return;
+      }
+
+      el.newEpisodesSection.style.display = 'block';
+      el.newEpisodesSection.innerHTML = '';
+
+      const watchedCount = customArcs.filter(a => state.watched[a.id]).length;
+      const allDone = watchedCount === customArcs.length;
+
+      const header = document.createElement('div');
+      header.className = 'saga-header';
+      header.innerHTML = `
+        <div class="saga-title-wrap">
+          <h2 class="saga-title">✨ حلقات جديدة (يدوية / Jikan API)</h2>
+          <span class="saga-meta">${watchedCount} / ${customArcs.length} مكتمل</span>
+        </div>
+      `;
+
+      const completeBtn = document.createElement('button');
+      completeBtn.type = 'button';
+      completeBtn.className = 'saga-complete-btn' + (allDone ? ' is-done' : '');
+      completeBtn.textContent = allDone ? 'تم إتمام الساغا ✓' : 'إتمام الساغا بالكامل';
+      completeBtn.addEventListener('click', () => toggleGroup('حلقات جديدة', customArcs));
+      header.appendChild(completeBtn);
+
+      const grid = document.createElement('div');
+      grid.className = 'items-grid';
+
+      filtered.forEach(item => {
+        const isWatched = !!state.watched[item.id];
+        const wrap = document.createElement('div');
+        wrap.className = 'tracker-card-wrap';
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tracker-item' + (isWatched ? ' is-watched' : '');
+        btn.innerHTML = `
+          <span class="check-box" aria-hidden="true">${isWatched ? '✓' : ''}</span>
+          <span class="item-body">
+            <span class="item-top">
+              <span class="tag ${item.type === 'canon' ? 'tag-canon' : 'tag-filler'}">${item.type === 'canon' ? 'أساسي' : 'فيلر'}</span>
+              ${item.eps ? `<span class="tag tag-ep">${item.eps}</span>` : ''}
+            </span>
+            <div class="item-title">${item.title}</div>
+            ${item.note ? `<p class="item-note">${item.note}</p>` : ''}
+          </span>
+        `;
+        btn.addEventListener('click', () => toggleItem(item.id, item.title));
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-delete-custom';
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => deleteCustomItem(item.id));
+
+        wrap.appendChild(btn);
+        wrap.appendChild(delBtn);
+        grid.appendChild(wrap);
+      });
+
+      el.newEpisodesSection.appendChild(header);
+      el.newEpisodesSection.appendChild(grid);
+    }
+
+    function renderSagas() {
+      el.sagasContainer.innerHTML = '';
+      let renderedAny = false;
+
+      SAGAS.forEach(saga => {
+        const filteredArcs = saga.arcs.filter(matchesArcFilter);
+        if (!filteredArcs.length) return;
+        renderedAny = true;
+
+        const watchedInSaga = saga.arcs.filter(a => state.watched[a.id]).length;
+        const allDone = watchedInSaga === saga.arcs.length;
+
+        const section = document.createElement('section');
+        section.className = 'saga-section';
+
+        const header = document.createElement('div');
+        header.className = 'saga-header';
+        header.innerHTML = `
+          <div class="saga-title-wrap">
+            <h2 class="saga-title">${saga.title}</h2>
+            <span class="saga-meta">${saga.range} • ${watchedInSaga} / ${saga.arcs.length} مكتمل</span>
+          </div>
+        `;
+
+        const completeBtn = document.createElement('button');
+        completeBtn.type = 'button';
+        completeBtn.className = 'saga-complete-btn' + (allDone ? ' is-done' : '');
+        completeBtn.textContent = allDone ? 'تم إتمام الساغا ✓' : 'إتمام الساغا بالكامل';
+        completeBtn.addEventListener('click', () => toggleGroup(saga.title, saga.arcs));
+        header.appendChild(completeBtn);
+
+        const grid = document.createElement('div');
+        grid.className = 'items-grid';
+
+        filteredArcs.forEach(arc => {
+          const isWatched = !!state.watched[arc.id];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'tracker-item' + (isWatched ? ' is-watched' : '');
+          btn.setAttribute('aria-pressed', String(isWatched));
+          btn.innerHTML = `
+            <span class="check-box" aria-hidden="true">${isWatched ? '✓' : ''}</span>
+            <span class="item-body">
+              <span class="item-top">
+                <span class="tag ${arc.type === 'canon' ? 'tag-canon' : 'tag-filler'}">${arc.type === 'canon' ? 'أساسي' : 'فيلر'}</span>
+                <span class="tag tag-ep">${arc.eps}</span>
+                ${arc.upcoming ? '<span class="tag tag-upcoming">قادم</span>' : ''}
+              </span>
+              <div class="item-title">${arc.title}</div>
+              <p class="item-note">${arc.note}</p>
+            </span>
+          `;
+          btn.addEventListener('click', () => toggleItem(arc.id, arc.title));
+          grid.appendChild(btn);
+        });
+
+        section.appendChild(header);
+        section.appendChild(grid);
+        el.sagasContainer.appendChild(section);
+      });
+
+      if (!renderedAny && !state.customItems.some(i => (i.type === 'canon' || i.type === 'filler') && matchesArcFilter(i))) {
+        el.sagasContainer.innerHTML = '<div class="empty-state">لا توجد آركات مطابقة للفلتر المحدد.</div>';
+      }
+    }
+
+    function renderAll() {
+      renderSummaryAndHero();
+      renderMovieGroups();
+      renderNewEpisodesSection();
+      renderSagas();
+    }
+
+    async function fetchLatestEpisode() {
+      el.btnFetchLatest.disabled = true;
+      const oldText = el.btnFetchLatest.textContent;
+      el.btnFetchLatest.textContent = '⏳ جاري الجلب...';
+      try {
+        const res = await fetch('https://api.jikan.moe/v4/anime/21');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const latestEp = json?.data?.episodes || null;
+
+        if (!latestEp) {
+          showToast('الأنمي مستمر ولم يُرجع Jikan رقم الحلقة الأخيرة حالياً، يمكنك إضافتها يدوياً.');
+          return;
+        }
+
+        const epId = 'custom-jikan-ep-' + latestEp;
+        if (state.customItems.some(i => i.id === epId)) {
+          showToast(`الحلقة ${latestEp} مضافة مسبقاً ✓`);
+        } else {
+          state.customItems.unshift({
+            id: epId,
+            title: `الحلقة ${latestEp} (أحدث حلقة متاحة)`,
+            type: 'canon',
+            eps: String(latestEp),
+            note: 'تم جلبها تلقائياً عبر Jikan API.'
+          });
+          renderAll();
+          pushToCloud();
+          showToast(`تمت إضافة الحلقة ${latestEp} ومزامنتها ✓`);
+        }
+      } catch (err) {
+        showToast('تعذر الاتصال بـ Jikan API — يمكنك إضافة الحلقة يدوياً.');
+      } finally {
+        el.btnFetchLatest.disabled = false;
+        el.btnFetchLatest.textContent = oldText;
+      }
+    }
+
+    el.tabMovies.addEventListener('click', () => {
+      el.tabMovies.classList.add('is-active');
+      el.tabMovies.setAttribute('aria-selected', 'true');
+      el.tabArcs.classList.remove('is-active');
+      el.tabArcs.setAttribute('aria-selected', 'false');
+      el.panelMovies.classList.add('is-active');
+      el.panelArcs.classList.remove('is-active');
+    });
+    el.tabArcs.addEventListener('click', () => {
+      el.tabArcs.classList.add('is-active');
+      el.tabArcs.setAttribute('aria-selected', 'true');
+      el.tabMovies.classList.remove('is-active');
+      el.tabMovies.setAttribute('aria-selected', 'false');
+      el.panelArcs.classList.add('is-active');
+      el.panelMovies.classList.remove('is-active');
+    });
+
+    el.btnJoinRoom.addEventListener('click', () => {
+      const code = sanitizeRoomCode(el.roomInput.value);
+      subscribeToRoom(code);
+      showToast(`تم الاتصال بالغرفة: ${code}`);
+    });
+
+    el.btnFetchLatest.addEventListener('click', fetchLatestEpisode);
+
+    document.querySelectorAll('#movie-filters .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#movie-filters .filter-pill').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        state.movieFilter = btn.dataset.filter;
+        renderMovieGroups();
+      });
+    });
+    document.querySelectorAll('#arc-filters .filter-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#arc-filters .filter-pill').forEach(b => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        state.arcFilter = btn.dataset.filter;
+        renderNewEpisodesSection();
+        renderSagas();
+      });
+    });
+
+    el.btnOpenAddModal.addEventListener('click', () => el.addModal.classList.add('is-open'));
+    document.getElementById('cancel-add').addEventListener('click', () => el.addModal.classList.remove('is-open'));
+    el.addModal.addEventListener('click', (e) => {
+      if (e.target === el.addModal) el.addModal.classList.remove('is-open');
+    });
+    el.addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('add-title').value.trim();
+      const type = document.getElementById('add-type').value;
+      const eps = document.getElementById('add-eps').value.trim();
+      const note = document.getElementById('add-note').value.trim();
+      if (!title) return;
+
+      state.customItems.unshift({
+        id: 'custom-' + Date.now(),
+        title,
+        type,
+        eps,
+        note
+      });
+      el.addForm.reset();
+      el.addModal.classList.remove('is-open');
+      renderAll();
+      pushToCloud();
+      showToast(`تمت إضافة "${title}" ومزامنتها ✓`);
+    });
+
+    document.getElementById('btn-export').addEventListener('click', () => {
+      try {
+        const payload = JSON.stringify({
+          app: 'one-piece-tracker',
+          version: 5,
+          room: state.roomCode,
+          exportedAt: new Date().toISOString(),
+          watched: state.watched,
+          customItems: state.customItems
+        }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `one-piece-progress-${state.roomCode}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('تم تصدير النسخة الاحتياطية بنجاح ⬇');
+      } catch (e) {
+        showToast('تعذر تصدير النسخة الاحتياطية');
+      }
+    });
+
+    document.getElementById('btn-import').addEventListener('click', () => el.importFile.click());
+    el.importFile.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (parsed && typeof parsed === 'object' && parsed.watched) {
+            state.watched = parsed.watched;
+            if (Array.isArray(parsed.customItems)) state.customItems = parsed.customItems;
+            renderAll();
+            pushToCloud();
+            showToast('تم استيراد التقدم ومزامنته بنجاح ⬆');
+          } else {
+            showToast('صيغة الملف غير صالحة');
+          }
+        } catch (err) {
+          showToast('تعذر قراءة ملف JSON');
+        }
+        el.importFile.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => el.resetModal.classList.add('is-open'));
+    document.getElementById('cancel-reset').addEventListener('click', () => el.resetModal.classList.remove('is-open'));
+    el.resetModal.addEventListener('click', (e) => {
+      if (e.target === el.resetModal) el.resetModal.classList.remove('is-open');
+    });
+    document.getElementById('confirm-reset').addEventListener('click', () => {
+      state.watched = {};
+      renderAll();
+      pushToCloud();
+      el.resetModal.classList.remove('is-open');
+      showToast('تمت إعادة ضبط التقدم بالكامل');
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        el.resetModal.classList.remove('is-open');
+        el.addModal.classList.remove('is-open');
+      }
+    });
+
+    initFirebase();
+  </script>
+</body>
+</html>
